@@ -15,6 +15,7 @@ export class Engine {
     this.events = new EventBus();
     this.state = new StateStore();
     this.background = null;
+    this.splatLayer = null;
     this.view = null;
     this.running = false;
     this.lastTime = 0;
@@ -89,6 +90,7 @@ export class Engine {
     fruitApart.update(timestamp);
     juice.update(timestamp);
     flash.update(timestamp);
+    if (this.splatLayer) this.splatLayer.update(timestamp);
 
     this.render();
     requestAnimationFrame(this.frame);
@@ -147,6 +149,7 @@ export class Engine {
     ctx.rect(0, 0, v.logicalWidth, v.logicalHeight);
     ctx.clip();
     ctx.translate(v.offsetX, v.offsetY);
+    if (this.splatLayer) this.splatLayer.draw(ctx);
     this.layers.render(ctx, this.assets);
     ctx.restore();
   }

@@ -4,6 +4,7 @@ import { exponentialCo, bounceCo } from '../core/tween.js';
 import { Background } from './background.js';
 import { Flash } from './flash.js';
 import { JuiceFactory } from './juice.js';
+import { SplatLayer } from './splat.js';
 import { FlameFactory } from './flame.js';
 import { LightShow } from './light.js';
 import { Knife } from './knife.js';
@@ -35,7 +36,9 @@ export class App {
     this.knife = new Knife(ctx);
     this.flameFactory = new FlameFactory(ctx);
     this.flash = new Flash(ctx);
-    this.juice = new JuiceFactory(ctx);
+    this.splat = new SplatLayer(ctx);
+    ctx.splatLayer = this.splat;
+    this.juice = new JuiceFactory(ctx, this.splat);
     this.fruitFactory = new FruitFactory(ctx, {
       flameFactory: this.flameFactory,
       flash: this.flash,
@@ -177,6 +180,10 @@ export class App {
     this.control = new Control(ctx, {
       knife: this.knife,
       onSlice: (segment) => this.handleSliceSegment(segment),
+    });
+
+    ctx.events.on('game.over', () => {
+      this.splat.clear();
     });
 
     ctx.events.on('click', () => {

@@ -53,11 +53,14 @@ class JuiceDrop {
 }
 
 export class JuiceFactory {
-  constructor(ctx) {
+  constructor(ctx, splat) {
     this.ctx = ctx;
+    this.splat = splat;
   }
 
-  create(x, y, color) {
+  create(x, y, color, angle) {
+    if (!color) return;
+    if (this.splat) this.splat.stamp(x, y, color, angle);
     for (let i = 0; i < COUNT; i += 1) {
       this.createOne(x, y, color);
     }

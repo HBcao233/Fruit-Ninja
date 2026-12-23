@@ -169,7 +169,7 @@ class Fruit {
 
     if (this.type !== 'boom') {
       this.factory.flash.showAt(this.originX, this.originY, angle);
-      this.factory.juice.create(this.originX, this.originY, INFOS[this.type].juice);
+      this.factory.juice.create(this.originX, this.originY, INFOS[this.type].juice, angle);
       this.apart(angle);
     } else {
       this.hide();
