@@ -12,7 +12,7 @@ const SHADOW_POS = 50;
 
 const INFOS = {
   boom: {
-    src: 'images/fruit/boom.png', width: 66, height: 68, radius: 26, fixAngle: 0, juice: null,
+    src: 'images/boom.png', width: 66, height: 68, radius: 26, fixAngle: 0, juice: null,
   },
   apple_green: {
     src: 'images/fruits/apple_green.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#a6d92b', juiceScale: 0.95,

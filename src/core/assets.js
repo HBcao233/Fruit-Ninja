@@ -21,7 +21,7 @@ const IMAGE_LIST = [
   'images/shadow.png',
   'images/smoke.png',
   'images/flash.png',
-  'images/fruit/boom.png',
+  'images/boom.png',
   'images/fruits/apple_green.png',
   'images/fruits/apple_green-1.png',
   'images/fruits/apple_green-2.png',
