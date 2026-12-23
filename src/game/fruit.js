@@ -15,19 +15,19 @@ const INFOS = {
     src: 'images/fruit/boom.png', width: 66, height: 68, radius: 26, fixAngle: 0, juice: null,
   },
   peach: {
-    src: 'images/fruit/peach.png', width: 62, height: 59, radius: 37, fixAngle: -50, juice: '#e6c731',
+    src: 'images/fruit/peach.png', width: 62, height: 59, radius: 37, fixAngle: -50, juice: '#ffb52e', juiceScale: 1.05,
   },
   sandia: {
-    src: 'images/fruit/sandia.png', width: 98, height: 85, radius: 38, fixAngle: -100, juice: '#c00',
+    src: 'images/fruit/sandia.png', width: 98, height: 85, radius: 38, fixAngle: -100, juice: '#ff3f6e', juiceScale: 1.7,
   },
   apple: {
-    src: 'images/fruit/apple.png', width: 66, height: 66, radius: 31, fixAngle: -54, juice: '#c8e925',
+    src: 'images/fruit/apple.png', width: 66, height: 66, radius: 31, fixAngle: -54, juice: '#a6d92b', juiceScale: 0.95,
   },
   banana: {
-    src: 'images/fruit/banana.png', width: 126, height: 50, radius: 43, fixAngle: 90, juice: null,
+    src: 'images/fruit/banana.png', width: 126, height: 50, radius: 43, fixAngle: 90, juice: null, juiceScale: 0,
   },
   basaha: {
-    src: 'images/fruit/basaha.png', width: 68, height: 72, radius: 32, fixAngle: -135, juice: '#c00',
+    src: 'images/fruit/basaha.png', width: 68, height: 72, radius: 32, fixAngle: -135, juice: '#ff4b6b', juiceScale: 0.95,
   },
 };
 
@@ -169,7 +169,13 @@ class Fruit {
 
     if (this.type !== 'boom') {
       this.factory.flash.showAt(this.originX, this.originY, angle);
-      this.factory.juice.create(this.originX, this.originY, INFOS[this.type].juice, angle);
+      this.factory.juice.create(
+        this.originX,
+        this.originY,
+        INFOS[this.type].juice,
+        angle,
+        INFOS[this.type].juiceScale,
+      );
       this.apart(angle);
     } else {
       this.hide();
