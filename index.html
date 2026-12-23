@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="Fruit Ninja">
+    <meta name="author" content="dron">
+    <meta name="viewport" content="width=device-width, height=device-height, user-scalable=no">
+    <link rel="shortcut icon" href="data:,">
+
+    <title>Fruit Ninja</title>
+
+    <style>
+html,
+body {
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+}
+
+canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+    z-index: 20;
+    overflow: hidden;
+}
+    </style>
+</head>
+<body>
+    <canvas></canvas>
+    <script src="src/index.js"></script>
+</body>
+</html>
