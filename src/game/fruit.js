@@ -14,24 +14,74 @@ const INFOS = {
   boom: {
     src: 'images/fruit/boom.png', width: 66, height: 68, radius: 26, fixAngle: 0, juice: null,
   },
-  peach: {
-    src: 'images/fruit/peach.png', width: 62, height: 59, radius: 37, fixAngle: -50, juice: '#ffb52e', juiceScale: 1.05,
+  apple_green: {
+    src: 'images/fruits/apple_green.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#a6d92b', juiceScale: 0.95,
   },
-  sandia: {
-    src: 'images/fruit/sandia.png', width: 98, height: 85, radius: 38, fixAngle: -100, juice: '#ff3f6e', juiceScale: 1.7,
-  },
-  apple: {
-    src: 'images/fruit/apple.png', width: 66, height: 66, radius: 31, fixAngle: -54, juice: '#a6d92b', juiceScale: 0.95,
+  apple_red: {
+    src: 'images/fruits/apple_red.png', width: 88, height: 88, radius: 44, fixAngle: 45, juice: '#ff4b6b', juiceScale: 1.0,
   },
   banana: {
-    src: 'images/fruit/banana.png', width: 126, height: 50, radius: 43, fixAngle: 90, juice: null, juiceScale: 0,
+    src: 'images/fruits/banana.png', width: 90, height: 90, radius: 45, fixAngle: 45, juice: null, juiceScale: 0,
   },
-  basaha: {
-    src: 'images/fruit/basaha.png', width: 68, height: 72, radius: 32, fixAngle: -135, juice: '#ff4b6b', juiceScale: 0.95,
+  coconut: {
+    src: 'images/fruits/coconut.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#f5f0e0', juiceScale: 1.0,
+  },
+  kiwi: {
+    src: 'images/fruits/kiwi.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#8bc34a', juiceScale: 1.1,
+  },
+  lemon: {
+    src: 'images/fruits/lemon.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#ffd23f', juiceScale: 1.1,
+  },
+  lime: {
+    src: 'images/fruits/lime.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#a6d92b', juiceScale: 1.0,
+  },
+  mango: {
+    src: 'images/fruits/mango.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#ff8c1a', juiceScale: 1.1,
+  },
+  orange: {
+    src: 'images/fruits/orange.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#ff9f1c', juiceScale: 1.2,
+  },
+  passionfruit: {
+    src: 'images/fruits/passionfruit.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#ffcc33', juiceScale: 1.2,
+  },
+  peach: {
+    src: 'images/fruits/peach.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#ffb52e', juiceScale: 1.05,
+  },
+  pear: {
+    src: 'images/fruits/pear.png', width: 86, height: 86, radius: 43, fixAngle: 45, juice: '#d9e46b', juiceScale: 1.0,
+  },
+  pineapple: {
+    src: 'images/fruits/pineapple.png', width: 104, height: 104, radius: 44, fixAngle: 45, juice: '#ffd23f', juiceScale: 1.2,
+  },
+  plum: {
+    src: 'images/fruits/plum.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#b4123c', juiceScale: 1.1,
+  },
+  strawberry: {
+    src: 'images/fruits/strawberry.png', width: 84, height: 84, radius: 42, fixAngle: 45, juice: '#ff3b5c', juiceScale: 1.05,
+  },
+  watermelon: {
+    src: 'images/fruits/watermelon.png', width: 108, height: 108, radius: 42, fixAngle: 45, juice: '#ff3f6e', juiceScale: 1.4,
   },
 };
 
-const FRUIT_TYPES = ['peach', 'sandia', 'apple', 'banana', 'basaha'];
+const FRUIT_TYPES = [
+  'apple_green',
+  'apple_red',
+  'banana',
+  'coconut',
+  'kiwi',
+  'lemon',
+  'lime',
+  'mango',
+  'orange',
+  'passionfruit',
+  'peach',
+  'pear',
+  'pineapple',
+  'plum',
+  'strawberry',
+  'watermelon',
+];
 const ROTATE_SPEEDS = [60, 50, 40, -40, -50, -60];
 const SIGN = [-1, 1];
 const RANDOM_INT = (n) => Math.floor(Math.random() * n);
@@ -48,6 +98,8 @@ class Fruit {
     this.originX = originX;
     this.originY = originY;
     this.radius = info.radius;
+    this.halfWidth = info.width / 2;
+    this.halfHeight = info.height / 2;
     this.startX = originX;
     this.startY = originY;
     this.anims = [];
@@ -95,8 +147,8 @@ class Fruit {
       layers,
       'fruit',
       info.src,
-      this.startX - radius,
-      this.startY - radius,
+      this.startX - this.halfWidth,
+      this.startY - this.halfHeight,
       info.width,
       info.height,
     );
@@ -109,12 +161,12 @@ class Fruit {
 
   pos(x, y) {
     if (x === this.originX && y === this.originY) return;
-    const { radius } = this;
+    const { radius, halfWidth, halfHeight } = this;
     this.originX = x;
     this.originY = y;
     const left = x - radius;
     const top = y - radius;
-    this.image.attr({ x: left, y: top });
+    this.image.attr({ x: x - halfWidth, y: y - halfHeight });
     this.shadow.attr({ x: left, y: top + SHADOW_POS });
     if (this.type === 'boom' && this.flame) {
       this.flame.pos(left + 4, top + 5);
@@ -196,10 +248,10 @@ class Fruit {
 
     const info = INFOS[this.type];
     const prefix = info.src.replace('.png', '');
-    const { radius } = this;
+    const { halfWidth, halfHeight } = this;
     const layers = this.ctx.layers;
-    const x = this.startX - radius;
-    const y = this.startY - radius;
+    const x = this.startX - halfWidth;
+    const y = this.startY - halfHeight;
 
     this.bImage1 = new ImageSprite(layers, 'fruit', `${prefix}-1.png`, x, y, info.width, info.height);
     this.bImage2 = new ImageSprite(layers, 'fruit', `${prefix}-2.png`, x, y, info.width, info.height);
@@ -321,13 +373,13 @@ class Fruit {
   }
 
   onBrokenDropUpdate(time) {
-    const { radius } = this;
+    const { halfWidth, halfHeight } = this;
     this.bImage1.attr({
-      x: linear(time, this.brokenPosX - radius, this.brokenTargetX1, DROP_TIME),
+      x: linear(time, this.brokenPosX - halfWidth, this.brokenTargetX1, DROP_TIME),
       y: quadraticCi(
         time,
-        this.brokenPosY - radius,
-        this.brokenTargetY1 - this.brokenPosY + radius,
+        this.brokenPosY - halfHeight,
+        this.brokenTargetY1 - this.brokenPosY + halfHeight,
         DROP_TIME,
       ),
     }).rotate(
@@ -336,11 +388,11 @@ class Fruit {
     );
 
     this.bImage2.attr({
-      x: linear(time, this.brokenPosX - radius, this.brokenTargetX2, DROP_TIME),
+      x: linear(time, this.brokenPosX - halfWidth, this.brokenTargetX2, DROP_TIME),
       y: quadraticCi(
         time,
-        this.brokenPosY - radius,
-        this.brokenTargetY2 - this.brokenPosY + radius,
+        this.brokenPosY - halfHeight,
+        this.brokenTargetY2 - this.brokenPosY + halfHeight,
         DROP_TIME,
       ),
     }).rotate(

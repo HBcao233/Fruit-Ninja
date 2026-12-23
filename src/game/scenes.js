@@ -11,7 +11,7 @@ export class SceneController {
     this.gameStartSound = deps.gameStartSound;
 
     this.peach = null;
-    this.sandia = null;
+    this.watermelon = null;
     this.boom = null;
   }
 
@@ -67,15 +67,16 @@ export class SceneController {
     const { fruitFactory, menuObjects } = this;
     const state = this.ctx.state;
 
-    this.peach = fruitFactory.create('peach', 137, 333, true);
-    this.sandia = fruitFactory.create('sandia', 330, 322, true);
-    this.boom = fruitFactory.create('boom', 552, 367, true, 2500);
+    // Align menu fruits with the exact centers of the rotating menu circles.
+    this.peach = fruitFactory.create('peach', 128.5, 327.5, true);
+    this.watermelon = fruitFactory.create('watermelon', 341.5, 328.5, true);
+    this.boom = fruitFactory.create('boom', 563.5, 381.5, true, 2500);
 
-    for (const fruit of [this.peach, this.sandia, this.boom]) {
+    for (const fruit of [this.peach, this.watermelon, this.boom]) {
       fruit.isHomeMenu = 1;
     }
     this.peach.isDojoIcon = 1;
-    this.sandia.isNewGameIcon = 1;
+    this.watermelon.isNewGameIcon = 1;
     this.boom.isQuitIcon = 1;
 
     menuObjects.homeMask.show(0);
@@ -88,11 +89,11 @@ export class SceneController {
     menuObjects.newSign.show(2000);
 
     this.peach.show(2000);
-    this.sandia.show(2000);
+    this.watermelon.show(2000);
     this.boom.show(2000);
 
     this.peach.rotate(2500);
-    this.sandia.rotate(2500);
+    this.watermelon.rotate(2500);
 
     this.menuSound.play();
     this.ctx.timelines.default.setTimeout(callback, 2500);
@@ -110,7 +111,7 @@ export class SceneController {
     menuObjects.ninja.hide();
     menuObjects.homeDesc.hide();
 
-    for (const fruit of [this.peach, this.sandia, this.boom]) {
+    for (const fruit of [this.peach, this.watermelon, this.boom]) {
       if (fruit) fruit.fallOff(150);
     }
 
