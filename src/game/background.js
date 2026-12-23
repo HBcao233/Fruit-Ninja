@@ -1,30 +1,22 @@
-import { ImageSprite } from '../core/sprites.js';
-
 export class Background {
   constructor(ctx) {
     this.ctx = ctx;
-    this.sprite = null;
+    this.x = 0;
+    this.y = 0;
     this.wobbleTimer = null;
   }
 
   set() {
-    this.sprite = new ImageSprite(
-      this.ctx.layers,
-      'default',
-      'images/background.jpg',
-      0,
-      0,
-      640,
-      480,
-    );
+    this.x = 0;
+    this.y = 0;
+    this.ctx.background = this;
   }
 
   wobble() {
     this.stop();
     this.wobbleTimer = this.ctx.timelines.default.setInterval(() => {
-      const x = Math.floor(Math.random() * 12) - 6;
-      const y = Math.floor(Math.random() * 12) - 6;
-      this.sprite.attr({ x, y });
+      this.x = Math.floor(Math.random() * 12) - 6;
+      this.y = Math.floor(Math.random() * 12) - 6;
     }, 50);
   }
 
@@ -33,6 +25,7 @@ export class Background {
       this.wobbleTimer.stop();
       this.wobbleTimer = null;
     }
-    if (this.sprite) this.sprite.attr({ x: 0, y: 0 });
+    this.x = 0;
+    this.y = 0;
   }
 }

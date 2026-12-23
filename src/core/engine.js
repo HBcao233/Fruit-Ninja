@@ -14,6 +14,7 @@ export class Engine {
     this.timelines = createTimelines();
     this.events = new EventBus();
     this.state = new StateStore();
+    this.background = null;
     this.view = null;
     this.running = false;
     this.lastTime = 0;
@@ -84,6 +85,37 @@ export class Engine {
     requestAnimationFrame(this.frame);
   }
 
+  drawFullscreenBackground(ctx) {
+    const v = this.view;
+    const image = this.assets.get('images/background.jpg');
+    if (!image || !image.complete || !image.naturalWidth) return;
+
+    const imageWidth = image.naturalWidth;
+    const imageHeight = image.naturalHeight;
+    const coverScale = Math.max(
+      v.worldWidth / imageWidth,
+      v.worldHeight / imageHeight,
+    );
+    const sourceWidth = v.worldWidth / coverScale;
+    const sourceHeight = v.worldHeight / coverScale;
+    const sourceX = (imageWidth - sourceWidth) / 2;
+    const sourceY = (imageHeight - sourceHeight) / 2;
+    const offsetX = (this.background?.x || 0) * v.scale;
+    const offsetY = (this.background?.y || 0) * v.scale;
+
+    ctx.drawImage(
+      image,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      offsetX,
+      offsetY,
+      v.worldWidth,
+      v.worldHeight,
+    );
+  }
+
   render() {
     const ctx = this.ctx;
     const v = this.view;
@@ -97,9 +129,16 @@ export class Engine {
     if (portrait) {
       ctx.transform(0, 1, -1, 0, width, 0);
     }
+
+    this.drawFullscreenBackground(ctx);
+
+    ctx.save();
     ctx.translate(v.offsetX, v.offsetY);
     ctx.scale(v.scale, v.scale);
-
+    ctx.beginPath();
+    ctx.rect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    ctx.clip();
     this.layers.render(ctx, this.assets);
+    ctx.restore();
   }
 }
