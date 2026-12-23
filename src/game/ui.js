@@ -1,0 +1,613 @@
+import { ImageSprite, TextSprite } from '../core/sprites.js';
+import {
+  exponentialCo,
+  quadraticCi,
+  backCo,
+  backCi,
+} from '../core/tween.js';
+
+const randomInt = (n) => Math.floor(Math.random() * n);
+
+export class DisplacementObject {
+  constructor(ctx, config) {
+    this.ctx = ctx;
+    this.config = config;
+    this.image = null;
+    this.anims = [];
+
+    if (typeof config.anim === 'function') {
+      this.anim = { show: config.anim, hide: config.anim };
+    } else {
+      this.anim = config.anim;
+    }
+  }
+
+  set() {
+    const c = this.config;
+    this.image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      c.src,
+      c.origX,
+      c.origY,
+      c.width,
+      c.height,
+    );
+    return this;
+  }
+
+  show(start) {
+    const c = this.config;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: c.duration,
+      data: [c.origX, c.origY, c.targetX, c.targetY, this.anim.show],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    this.anims.clear?.();
+    const c = this.config;
+    this.ctx.timelines.default.createTask({
+      start: start || 0,
+      duration: c.duration,
+      data: [c.targetX, c.targetY, c.origX, c.origY, this.anim.hide],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      recycle: this.anims,
+    });
+  }
+
+  onTimeUpdate(time, sx, sy, ex, ey, anim) {
+    const duration = this.config.duration;
+    const x = anim(time, sx, ex - sx, duration);
+    const y = anim(time, sy, ey - sy, duration);
+    this.image.attr({ x, y });
+  }
+}
+
+export class RotateObject {
+  constructor(ctx, config) {
+    this.ctx = ctx;
+    this.config = config;
+    this.image = null;
+    this.anims = [];
+    this.rotateDir = [12, -12][randomInt(2)];
+    this.defaultAngle = randomInt(360);
+    this.rotateAngle = this.defaultAngle;
+    this.lastRotateTime = 0;
+  }
+
+  set() {
+    const c = this.config;
+    this.image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      c.src,
+      c.x,
+      c.y,
+      c.width,
+      c.height,
+    ).scale(c.scale, c.scale).rotate(this.defaultAngle, true);
+    return this;
+  }
+
+  show(start) {
+    const c = this.config;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: c.duration,
+      data: [c.scale, 1],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      onTimeEnd: this.onShowEnd,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    this.anims.clear?.();
+    const c = this.config;
+    this.ctx.timelines.default.createTask({
+      start: start || 0,
+      duration: c.duration,
+      data: [1, c.scale],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      recycle: this.anims,
+    });
+  }
+
+  onZooming(time, from, to) {
+    const c = this.config;
+    const value = c.anim(time, from, to - from, c.duration);
+    this.image.scale(value, value);
+  }
+
+  onShowEnd() {
+    this.anims.clear?.();
+    this.ctx.timelines.default.createTask({
+      start: 0,
+      duration: -1,
+      object: this,
+      onTimeUpdate: this.onRotating,
+      recycle: this.anims,
+    });
+  }
+
+  onRotating(time) {
+    const delta = time - this.lastRotateTime;
+    this.rotateAngle = (this.rotateAngle + delta / 1000 * this.rotateDir) % 360;
+    this.lastRotateTime = time;
+    this.image.rotate(this.rotateAngle, true);
+  }
+}
+
+export class NewSign {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.image = null;
+    this.anims = [];
+    this.sx = 129;
+    this.sy = 328;
+    this.ex = 170;
+    this.ey = 221;
+    this.sw = 0;
+    this.sh = 0;
+    this.ew = 70;
+    this.eh = 42;
+    this.dy = 8;
+    this.cycleTime = 300;
+  }
+
+  set() {
+    this.image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      'images/new.png',
+      this.sx,
+      this.sy,
+      this.sw,
+      this.sh,
+    );
+    return this;
+  }
+
+  show(start) {
+    const d = this;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: [d.sx, d.ex, d.sy, d.ey, d.sw, d.ew, d.sh, d.eh],
+      object: this,
+      onTimeUpdate: this.onShowing,
+      onTimeEnd: this.onShowEnd,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    this.anims.clear?.();
+    const d = this;
+    this.ctx.timelines.default.createTask({
+      start: start || 0,
+      duration: 500,
+      data: [d.ex, d.sx, d.ey, d.sy, d.ew, d.sw, d.eh, d.sh],
+      object: this,
+      onTimeUpdate: this.onShowing,
+      recycle: this.anims,
+    });
+  }
+
+  onShowing(time, sx, ex, sy, ey, sw, ew, sh, eh) {
+    this.image.attr({
+      x: exponentialCo(time, sx, ex - sx, 500),
+      y: exponentialCo(time, sy, ey - sy, 500),
+      width: exponentialCo(time, sw, ew - sw, 500),
+      height: exponentialCo(time, sh, eh - sh, 500),
+    });
+  }
+
+  onShowEnd() {
+    this.jump();
+  }
+
+  jump() {
+    this.anims.clear?.();
+    this.ctx.timelines.default.createTask({
+      start: 0,
+      duration: -1,
+      object: this,
+      onTimeUpdate: this.onJumping,
+      recycle: this.anims,
+    });
+  }
+
+  onJumping(time) {
+    const cycle = this.cycleTime;
+    const count = Math.trunc(time / cycle);
+    let t = time % cycle;
+    if (count % 2) t = cycle - t;
+    const y = quadraticCi(t, this.ey, this.dy, cycle);
+    this.image.attr({ y });
+  }
+}
+
+export class ScoreBoard {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.image = null;
+    this.text1 = null;
+    this.text2 = null;
+    this.anims = [];
+    this.imageSx = -94;
+    this.imageEx = 6;
+    this.text1Sx = -59;
+    this.text1Ex = 41;
+    this.text2Sx = -93;
+    this.text2Ex = 7;
+  }
+
+  set() {
+    const layers = this.ctx.layers;
+    this.image = new ImageSprite(layers, 'default', 'images/score.png', this.imageSx, 8, 29, 31).hide();
+    this.text1 = new TextSprite(layers, 'default', '0', this.text1Sx, 24, '90-#fc7f0c-#ffec53', 30).hide();
+    this.text2 = new TextSprite(layers, 'default', 'BEST 999', this.text2Sx, 48, '#af7c05', 14).hide();
+    return this;
+  }
+
+  show(start) {
+    const d = this;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: ['show', d.imageSx, d.imageEx, d.text1Sx, d.text1Ex, d.text2Sx, d.text2Ex],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      onTimeStart: this.onTimeStart,
+      onTimeEnd: this.onTimeEnd,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    const d = this;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: ['hide', d.imageEx, d.imageSx, d.text1Ex, d.text1Sx, d.text2Ex, d.text2Sx],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      onTimeStart: this.onTimeStart,
+      onTimeEnd: this.onTimeEnd,
+      recycle: this.anims,
+    });
+  }
+
+  number(value) {
+    this.text1.attr({ text: value || 0 });
+    this.image.scale(1.2, 1.2);
+    this.ctx.timelines.default.setTimeout(() => {
+      this.image.scale(1, 1);
+    }, 60);
+  }
+
+  onTimeUpdate(time, mode, isx, iex, t1sx, t1ex, t2sx, t2ex) {
+    this.image.attr({ x: exponentialCo(time, isx, iex - isx, 500) });
+    this.text1.attr({ x: exponentialCo(time, t1sx, t1ex - t1sx, 500) });
+    this.text2.attr({ x: exponentialCo(time, t2sx, t2ex - t2sx, 500) });
+  }
+
+  onTimeStart(mode) {
+    if (mode === 'show') {
+      this.image.show();
+      this.text1.show();
+      this.text2.show();
+    }
+  }
+
+  onTimeEnd(mode) {
+    if (mode === 'hide') {
+      this.image.hide();
+      this.text1.hide();
+      this.text2.hide();
+      this.text1.attr({ text: 0 });
+    }
+  }
+}
+
+export class LoseBoard {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.items = [
+      { base: 'images/x.png', lit: 'images/xf.png', sx: 650, ex: 561, y: 5, w: 22, h: 19, sprite: null },
+      { base: 'images/xx.png', lit: 'images/xxf.png', sx: 671, ex: 582, y: 5, w: 27, h: 26, sprite: null },
+      { base: 'images/xxx.png', lit: 'images/xxxf.png', sx: 697, ex: 608, y: 6, w: 31, h: 32, sprite: null },
+    ];
+    this.number = 0;
+    this.anims = [];
+  }
+
+  set() {
+    for (const item of this.items) {
+      item.sprite = new ImageSprite(
+        this.ctx.layers,
+        'default',
+        item.base,
+        item.sx,
+        item.y,
+        item.w,
+        item.h,
+      ).hide();
+    }
+    return this;
+  }
+
+  reset() {
+    this.number = 0;
+    for (const item of this.items) {
+      item.sprite.attr({ src: item.base });
+    }
+  }
+
+  show(start) {
+    const [a, b, c] = this.items;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: ['show', a.sx, a.ex, b.sx, b.ex, c.sx, c.ex],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      onTimeStart: this.onTimeStart,
+      onTimeEnd: this.onTimeEnd,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    const [a, b, c] = this.items;
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: ['hide', a.ex, a.sx, b.ex, b.sx, c.ex, c.sx],
+      object: this,
+      onTimeUpdate: this.onTimeUpdate,
+      onTimeStart: this.onTimeStart,
+      onTimeEnd: this.onTimeEnd,
+      recycle: this.anims,
+    });
+  }
+
+  showLoseAt(x) {
+    this.createLoseMark(x);
+
+    this.number += 1;
+    const item = this.items[this.number - 1];
+    if (item) {
+      item.sprite.attr({ src: item.lit }).scale(1e-5, 1e-5);
+      this.scaleImage(item.sprite);
+    }
+
+    if (this.number === 3) {
+      this.ctx.events.emit('game.over');
+    }
+  }
+
+  scaleImage(image) {
+    const duration = 500;
+    const control = {
+      onTimeUpdate(time) {
+        const z = backCo(time, 1e-5, 1 - 1e-5, duration);
+        image.scale(z, z);
+      },
+      onTimeEnd() {
+        image.scale(1, 1);
+      },
+    };
+    this.ctx.timelines.default.createTask({
+      start: 0,
+      duration,
+      object: control,
+      onTimeUpdate: control.onTimeUpdate,
+      onTimeEnd: control.onTimeEnd,
+      recycle: this.anims,
+    });
+  }
+
+  onTimeUpdate(time, mode, x1s, x1e, x2s, x2e, x3s, x3e) {
+    const [a, b, c] = this.items;
+    a.sprite.attr({ x: exponentialCo(time, x1s, x1e - x1s, 500) });
+    b.sprite.attr({ x: exponentialCo(time, x2s, x2e - x2s, 500) });
+    c.sprite.attr({ x: exponentialCo(time, x3s, x3e - x3s, 500) });
+  }
+
+  onTimeStart(mode) {
+    if (mode === 'show') {
+      for (const item of this.items) item.sprite.show();
+    }
+  }
+
+  onTimeEnd(mode) {
+    if (mode === 'hide') {
+      for (const item of this.items) item.sprite.hide();
+      this.reset();
+    }
+  }
+
+  createLoseMark(x) {
+    const image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      'images/lose.png',
+      x - 27,
+      406,
+      54,
+      50,
+    ).scale(1e-5, 1e-5);
+    const duration = 500;
+    const timeline = this.ctx.timelines.default;
+
+    const control = {
+      show(start) {
+        timeline.createTask({
+          start,
+          duration,
+          data: [backCo, 1e-5, 1],
+          object: this,
+          onTimeUpdate: this.onScaling,
+          onTimeEnd: this.onShowEnd,
+        });
+      },
+      hide(start) {
+        timeline.createTask({
+          start,
+          duration,
+          data: [backCi, 1, 1e-5],
+          object: this,
+          onTimeUpdate: this.onScaling,
+          onTimeEnd: this.onHideEnd,
+        });
+      },
+      onScaling(time, anim, from, to) {
+        const z = anim(time, from, to - from, duration);
+        image.scale(z, z);
+      },
+      onShowEnd() {
+        this.hide(1500);
+      },
+      onHideEnd() {
+        image.remove();
+      },
+    };
+
+    control.show(200);
+  }
+}
+
+export class Developing {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.image = null;
+    this.anims = [];
+  }
+
+  set() {
+    this.image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      'images/developing.png',
+      103,
+      218,
+      429,
+      53,
+    ).hide().scale(1e-5, 1e-5);
+    return this;
+  }
+
+  show(start) {
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: [1e-5, 1, 'show'],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      onTimeStart: this.onZoomStart,
+      onTimeEnd: this.onZoomEnd,
+      recycle: this.anims,
+    });
+    this.hide(2000);
+  }
+
+  hide(start) {
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: [1, 1e-5, 'hide'],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      onTimeStart: this.onZoomStart,
+      onTimeEnd: this.onZoomEnd,
+      recycle: this.anims,
+    });
+  }
+
+  onZoomStart() {
+    this.image.show();
+  }
+
+  onZooming(time, from, to) {
+    const value = exponentialCo(time, from, to - from, 500);
+    this.image.scale(value, value);
+  }
+
+  onZoomEnd(from, to, mode) {
+    if (mode === 'hide') this.image.hide();
+  }
+}
+
+export class GameOverBoard {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.image = null;
+    this.anims = [];
+  }
+
+  set() {
+    this.image = new ImageSprite(
+      this.ctx.layers,
+      'default',
+      'images/game-over.png',
+      75,
+      198,
+      490,
+      85,
+    ).hide().scale(1e-5, 1e-5);
+    return this;
+  }
+
+  show(start) {
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: [1e-5, 1, 'show'],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      onTimeStart: this.onZoomStart,
+      onTimeEnd: this.onZoomEnd,
+      recycle: this.anims,
+    });
+  }
+
+  hide(start) {
+    this.ctx.timelines.default.createTask({
+      start,
+      duration: 500,
+      data: [1, 1e-5, 'hide'],
+      object: this,
+      onTimeUpdate: this.onZooming,
+      onTimeStart: this.onZoomStart,
+      onTimeEnd: this.onZoomEnd,
+      recycle: this.anims,
+    });
+  }
+
+  onZoomStart(from, to, mode) {
+    if (mode === 'show') this.image.show();
+  }
+
+  onZooming(time, from, to) {
+    const value = exponentialCo(time, from, to - from, 500);
+    this.image.scale(value, value);
+  }
+
+  onZoomEnd(from, to, mode) {
+    if (mode === 'show') {
+      this.ctx.state.set('click-enable', true);
+    } else if (mode === 'hide') {
+      this.image.hide();
+    }
+  }
+}
