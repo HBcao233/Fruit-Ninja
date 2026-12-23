@@ -108,6 +108,7 @@ export class PlayController {
       this.gameInterval = null;
     }
     this.gameOverBoard.show();
+    this.score.updateBestScore(this.scoreNumber);
     this.scoreNumber = 0;
     this.volleyNum = 2;
     this.fruits.length = 0;

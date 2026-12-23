@@ -253,6 +253,28 @@ export class ScoreBoard {
     this.text1Ex = left + 41 * r;
     this.text2Sx = left - 93 * r;
     this.text2Ex = left + 7 * r;
+    this.bestScore = this.readBestScore();
+  }
+
+  readBestScore() {
+    try {
+      const value = Number(localStorage.getItem('best_score'));
+      return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  updateBestScore(score) {
+    if (score > this.bestScore) {
+      this.bestScore = score;
+      try {
+        localStorage.setItem('best_score', String(score));
+      } catch (e) {
+        // Ignore storage errors (e.g. private mode or quota).
+      }
+    }
+    this.text2?.attr({ text: `BEST ${this.bestScore}` });
   }
 
   set() {
@@ -279,7 +301,7 @@ export class ScoreBoard {
     this.text2 = new TextSprite(
       layers,
       'default',
-      'BEST 999',
+      `BEST ${this.bestScore}`,
       this.text2Sx,
       55 * r,
       '#af7c05',
