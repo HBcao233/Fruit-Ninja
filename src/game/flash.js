@@ -25,7 +25,14 @@ export class Flash {
   }
 
   showAt(x, y, angle) {
-    this.image.rotate(angle, true).scale(1e-5, 1e-5).attr({ x, y }).show();
+    this.image
+      .rotate(angle, true)
+      .scale(1e-5, 1e-5)
+      .attr({
+        x: x - this.image.width / 2,
+        y: y - this.image.height / 2,
+      })
+      .show();
     this.anims.clear?.();
     this.sound.play();
 
