@@ -37,8 +37,10 @@ export class Engine {
     const worldWidth = portrait ? height : width;
     const worldHeight = portrait ? width : height;
     const scale = Math.min(worldWidth / LOGICAL_WIDTH, worldHeight / LOGICAL_HEIGHT);
-    const offsetX = (worldWidth - LOGICAL_WIDTH * scale) / 2;
-    const offsetY = (worldHeight - LOGICAL_HEIGHT * scale) / 2;
+    const logicalWidth = worldWidth / scale;
+    const logicalHeight = worldHeight / scale;
+    const offsetX = (logicalWidth - LOGICAL_WIDTH) / 2;
+    const offsetY = (logicalHeight - LOGICAL_HEIGHT) / 2;
 
     this.view = {
       dpr,
@@ -48,8 +50,14 @@ export class Engine {
       worldWidth,
       worldHeight,
       scale,
+      logicalWidth,
+      logicalHeight,
       offsetX,
       offsetY,
+      left: -offsetX,
+      top: -offsetY,
+      right: LOGICAL_WIDTH + offsetX,
+      bottom: LOGICAL_HEIGHT + offsetY,
     };
   }
 
@@ -58,8 +66,8 @@ export class Engine {
     const worldX = v.portrait ? clientY : clientX;
     const worldY = v.portrait ? v.width - clientX : clientY;
     return {
-      x: (worldX - v.offsetX) / v.scale,
-      y: (worldY - v.offsetY) / v.scale,
+      x: worldX / v.scale - v.offsetX,
+      y: worldY / v.scale - v.offsetY,
     };
   }
 
@@ -133,11 +141,11 @@ export class Engine {
     this.drawFullscreenBackground(ctx);
 
     ctx.save();
-    ctx.translate(v.offsetX, v.offsetY);
     ctx.scale(v.scale, v.scale);
     ctx.beginPath();
-    ctx.rect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    ctx.rect(0, 0, v.logicalWidth, v.logicalHeight);
     ctx.clip();
+    ctx.translate(v.offsetX, v.offsetY);
     this.layers.render(ctx, this.assets);
     ctx.restore();
   }

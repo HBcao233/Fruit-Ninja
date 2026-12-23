@@ -243,12 +243,13 @@ export class ScoreBoard {
     this.text1 = null;
     this.text2 = null;
     this.anims = [];
-    this.imageSx = -94;
-    this.imageEx = 6;
-    this.text1Sx = -59;
-    this.text1Ex = 41;
-    this.text2Sx = -93;
-    this.text2Ex = 7;
+    const left = ctx.view.left;
+    this.imageSx = left - 94;
+    this.imageEx = left + 6;
+    this.text1Sx = left - 59;
+    this.text1Ex = left + 41;
+    this.text2Sx = left - 93;
+    this.text2Ex = left + 7;
   }
 
   set() {
@@ -322,10 +323,11 @@ export class ScoreBoard {
 export class LoseBoard {
   constructor(ctx) {
     this.ctx = ctx;
+    const rightShift = ctx.view.right - 640;
     this.items = [
-      { base: 'images/x.png', lit: 'images/xf.png', sx: 650, ex: 561, y: 5, w: 22, h: 19, sprite: null },
-      { base: 'images/xx.png', lit: 'images/xxf.png', sx: 671, ex: 582, y: 5, w: 27, h: 26, sprite: null },
-      { base: 'images/xxx.png', lit: 'images/xxxf.png', sx: 697, ex: 608, y: 6, w: 31, h: 32, sprite: null },
+      { base: 'images/x.png', lit: 'images/xf.png', sx: 650 + rightShift, ex: 561 + rightShift, y: 5, w: 22, h: 19, sprite: null },
+      { base: 'images/xx.png', lit: 'images/xxf.png', sx: 671 + rightShift, ex: 582 + rightShift, y: 5, w: 27, h: 26, sprite: null },
+      { base: 'images/xxx.png', lit: 'images/xxxf.png', sx: 697 + rightShift, ex: 608 + rightShift, y: 6, w: 31, h: 32, sprite: null },
     ];
     this.number = 0;
     this.anims = [];

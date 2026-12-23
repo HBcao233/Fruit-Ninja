@@ -40,11 +40,13 @@ export class LightShow {
     const a2 = a1 + 5;
     a1 = PI * a1 / 180;
     const a2Rad = PI * a2 / 180;
+    const { logicalWidth, logicalHeight } = this.ctx.view;
+    const reach = Math.hypot(logicalWidth, logicalHeight);
 
-    const x1 = x + 640 * Math.cos(a1);
-    const y1 = y + 640 * Math.sin(a1);
-    const x2 = x + 640 * Math.cos(a2Rad);
-    const y2 = y + 640 * Math.sin(a2Rad);
+    const x1 = x + reach * Math.cos(a1);
+    const y1 = y + reach * Math.sin(a1);
+    const x2 = x + reach * Math.cos(a2Rad);
+    const y2 = y + reach * Math.sin(a2Rad);
 
     const polygon = new PolygonSprite(
       this.ctx.layers,
@@ -60,13 +62,14 @@ export class LightShow {
     this.removeLights();
 
     const duration = 4000;
+    const v = this.ctx.view;
     const mask = new RectSprite(
       this.ctx.layers,
       'mask',
-      0,
-      0,
-      640,
-      480,
+      v.left,
+      v.top,
+      v.logicalWidth,
+      v.logicalHeight,
       '#fff',
       1,
     );

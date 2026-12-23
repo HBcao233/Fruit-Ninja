@@ -249,7 +249,7 @@ class Fruit {
       fallSignIndex += 1;
     }
     this.fallTargetX = targetX;
-    this.fallTargetY = 600;
+    this.fallTargetY = this.ctx.view.bottom + 120;
 
     this.ctx.timelines.fruit.createTask({
       start,
@@ -301,8 +301,8 @@ class Fruit {
   onBrokenDropStart() {
     this.brokenTargetX1 = -(RANDOM_INT(DROP_X_SCOPE) + 75);
     this.brokenTargetX2 = RANDOM_INT(DROP_X_SCOPE + 75);
-    this.brokenTargetY1 = 600;
-    this.brokenTargetY2 = 600;
+    this.brokenTargetY1 = this.ctx.view.bottom + 120;
+    this.brokenTargetY2 = this.ctx.view.bottom + 120;
     this.brokenPosX = this.originX;
     this.brokenPosY = this.originY;
     this.bImage1RotateAngle = -RANDOM_INT(150) - 50;
@@ -386,7 +386,7 @@ class Fruit {
 
   checkForFallOutOfViewer(y) {
     if (this.fallEventSent) return;
-    if (y > 480 + this.radius) {
+    if (y > this.ctx.view.bottom + this.radius) {
       this.fallEventSent = true;
       if (this.rotateAnim) this.rotateAnim.stop();
       this.ctx.events.emit('fruit.fallOutOfViewer', this);

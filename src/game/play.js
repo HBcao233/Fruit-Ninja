@@ -54,9 +54,10 @@ export class PlayController {
   barbette() {
     if (this.fruits.length >= this.volleyNum) return;
 
-    const startX = randomInt(640);
-    const endX = randomInt(640);
-    const startY = 600;
+    const v = this.ctx.view;
+    const startX = v.left + randomInt(v.logicalWidth);
+    const endX = v.left + randomInt(v.logicalWidth);
+    const startY = v.bottom + 120;
     const fruit = this.fruitFactory.createRandom(startX, startY).shotOut(0, endX);
 
     this.fruits.push(fruit);
