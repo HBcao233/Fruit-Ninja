@@ -243,20 +243,48 @@ export class ScoreBoard {
     this.text1 = null;
     this.text2 = null;
     this.anims = [];
-    const left = ctx.view.left;
-    this.imageSx = left - 94;
-    this.imageEx = left + 6;
-    this.text1Sx = left - 59;
-    this.text1Ex = left + 41;
-    this.text2Sx = left - 93;
-    this.text2Ex = left + 7;
+    const view = ctx.view;
+    const left = view.left + 20;
+    const r = view.logicalWidth / 640;
+    this.r = r;
+    this.imageSx = left - 94 * r;
+    this.imageEx = left + 6 * r;
+    this.text1Sx = left - 59 * r;
+    this.text1Ex = left + 41 * r;
+    this.text2Sx = left - 93 * r;
+    this.text2Ex = left + 7 * r;
   }
 
   set() {
     const layers = this.ctx.layers;
-    this.image = new ImageSprite(layers, 'default', 'images/score.png', this.imageSx, 8, 29, 31).hide();
-    this.text1 = new TextSprite(layers, 'default', '0', this.text1Sx, 24, '90-#fc7f0c-#ffec53', 30).hide();
-    this.text2 = new TextSprite(layers, 'default', 'BEST 999', this.text2Sx, 48, '#af7c05', 14).hide();
+    const r = this.r;
+    this.image = new ImageSprite(
+      layers,
+      'default',
+      'images/score.png',
+      this.imageSx,
+      8 * r,
+      29 * r,
+      31 * r,
+    ).hide();
+    this.text1 = new TextSprite(
+      layers,
+      'default',
+      '0',
+      this.text1Sx,
+      35 * r,
+      '90-#fc7f0c-#ffec53',
+      30 * r,
+    ).hide();
+    this.text2 = new TextSprite(
+      layers,
+      'default',
+      'BEST 999',
+      this.text2Sx,
+      55 * r,
+      '#af7c05',
+      14 * r,
+    ).hide();
     return this;
   }
 
@@ -323,11 +351,23 @@ export class ScoreBoard {
 export class LoseBoard {
   constructor(ctx) {
     this.ctx = ctx;
-    const rightShift = ctx.view.right - 640;
+    const view = ctx.view;
+    const right = view.right - 20;
+    const r = view.logicalWidth / 640;
+    const makeItem = (base, lit, sx, ex, y, w, h) => ({
+      base,
+      lit,
+      sx: right + (sx - 640) * r,
+      ex: right - (640 - ex - w) * r - w * r,
+      y: y * r,
+      w: w * r,
+      h: h * r,
+      sprite: null,
+    });
     this.items = [
-      { base: 'images/x.png', lit: 'images/xf.png', sx: 650 + rightShift, ex: 561 + rightShift, y: 5, w: 22, h: 19, sprite: null },
-      { base: 'images/xx.png', lit: 'images/xxf.png', sx: 671 + rightShift, ex: 582 + rightShift, y: 5, w: 27, h: 26, sprite: null },
-      { base: 'images/xxx.png', lit: 'images/xxxf.png', sx: 697 + rightShift, ex: 608 + rightShift, y: 6, w: 31, h: 32, sprite: null },
+      makeItem('images/x.png', 'images/xf.png', 650, 561, 5, 22, 19),
+      makeItem('images/xx.png', 'images/xxf.png', 671, 582, 5, 27, 26),
+      makeItem('images/xxx.png', 'images/xxxf.png', 697, 608, 6, 31, 32),
     ];
     this.number = 0;
     this.anims = [];

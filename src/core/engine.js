@@ -22,6 +22,7 @@ export class Engine {
     this.resize = this.resize.bind(this);
     this.frame = this.frame.bind(this);
     window.addEventListener('resize', this.resize);
+    window.addEventListener('orientationchange', this.resize);
     this.resize();
   }
 

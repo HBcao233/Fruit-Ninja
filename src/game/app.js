@@ -43,34 +43,37 @@ export class App {
     });
     this.light = new LightShow(ctx);
 
+    const view = ctx.view;
+    const left = view.left;
+    const r = view.logicalWidth / 640;
     this.homeMask = new DisplacementObject(ctx, {
       src: 'images/home-mask.png',
-      width: 640,
-      height: 183,
-      origX: 0,
-      origY: -183,
-      targetX: 0,
+      width: view.logicalWidth,
+      height: 183 * r,
+      origX: left,
+      origY: view.top - 183 * r,
+      targetX: left,
       targetY: 0,
       anim: exponentialCo,
       duration: 1000,
     });
     this.logo = new DisplacementObject(ctx, {
       src: 'images/logo.png',
-      width: 288,
-      height: 135,
-      origX: 17,
-      origY: -182,
-      targetX: 17,
+      width: 288 * r,
+      height: 135 * r,
+      origX: left + 17,
+      origY: view.top - 182 * r,
+      targetX: left + 17,
       targetY: 1,
       anim: exponentialCo,
       duration: 1000,
     });
     this.ninja = new DisplacementObject(ctx, {
       src: 'images/ninja.png',
-      width: 244,
-      height: 81,
+      width: 244 * r,
+      height: 81 * r,
       origX: 315,
-      origY: -140,
+      origY: view.top - 140 * r,
       targetX: 315,
       targetY: 43,
       anim: { show: bounceCo, hide: exponentialCo },
@@ -80,10 +83,10 @@ export class App {
       src: 'images/home-desc.png',
       width: 161,
       height: 91,
-      origX: -161,
-      origY: 140,
-      targetX: 7,
-      targetY: 127,
+      origX: left - 161,
+      origY: 140 * r,
+      targetX: left + 7,
+      targetY: 127 * r,
       anim: exponentialCo,
       duration: 500,
     });
