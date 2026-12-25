@@ -25,6 +25,7 @@ class AudioHandle {
   play() {
     this.cancelFade();
     try {
+      this.audio.loop = false;
       this.audio.pause();
       this.audio.currentTime = 0;
       this.audio.volume = 1;
@@ -33,6 +34,21 @@ class AudioHandle {
     } catch (_) {
       // Browsers may block audio until a user gesture; the original game fails
       // silently in the same situation.
+    }
+  }
+
+  playLoop() {
+    this.cancelFade();
+    try {
+      this.audio.loop = true;
+      this.audio.volume = 1;
+      if (this.audio.paused) {
+        this.audio.currentTime = 0;
+        const result = this.audio.play();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      }
+    } catch (_) {
+      // Ignore autoplay and playback errors.
     }
   }
 

@@ -28,11 +28,20 @@ export class PlayController {
     this.timeLeft = GREAT_WAVE_DURATION;
     this.ending = false;
     this.throwSound = ctx.audio.create('sound/throw');
+    this.bombThrowSound = ctx.audio.create('sound/Throw-bomb');
+    this.fuseSound = ctx.audio.create('sound/Bomb-Fuse');
     this.boomSound = ctx.audio.create('sound/boom');
+    this.fusePlaying = false;
 
     ctx.events.on('fruit.remove', (fruit) => {
       const index = this.fruits.indexOf(fruit);
       if (index > -1) this.fruits.splice(index, 1);
+      if (
+        fruit.type === 'boom' &&
+        !this.fruits.some((item) => item.type === 'boom' && !item.removed)
+      ) {
+        this.stopFuse();
+      }
     });
 
     ctx.events.on('fruit.fallOutOfViewer', (fruit) => {
@@ -46,6 +55,7 @@ export class PlayController {
     });
 
     ctx.events.on('overWhiteLight.show', () => {
+      this.stopFuse();
       this.stopTimer();
       this.knife.endAll();
       for (let i = this.fruits.length - 1; i >= 0; i -= 1) {
@@ -123,7 +133,12 @@ export class PlayController {
     const fruit = this.fruitFactory.createRandom(startX, startY).shotOut(0, endX);
 
     this.fruits.push(fruit);
-    this.throwSound.play();
+    if (fruit.type === 'boom') {
+      this.bombThrowSound.play();
+      this.startFuse();
+    } else {
+      this.throwSound.play();
+    }
     this.barbette();
   }
 
@@ -162,17 +177,31 @@ export class PlayController {
     }
   }
 
+  startFuse() {
+    if (this.fusePlaying) return;
+    this.fusePlaying = true;
+    this.fuseSound.playLoop();
+  }
+
+  stopFuse() {
+    if (!this.fusePlaying) return;
+    this.fusePlaying = false;
+    this.fuseSound.stop();
+  }
+
   pauseAllFruit() {
     if (this.gameInterval) {
       this.gameInterval.stop();
       this.gameInterval = null;
     }
+    this.stopFuse();
     this.knife.pause();
     for (const fruit of this.fruits) fruit.pause();
   }
 
   gameOver() {
     this.ctx.state.set('game-state', 'over');
+    this.stopFuse();
     this.stopTimer();
     if (this.gameInterval) {
       this.gameInterval.stop();
