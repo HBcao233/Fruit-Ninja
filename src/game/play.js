@@ -1,5 +1,11 @@
 const randomInt = (n) => Math.floor(Math.random() * n);
 
+const CLASSIC_BOMB_CHANCE = 1 / 8;
+const GREAT_WAVE_BOMB_CHANCE = 1 / 40;
+const GREAT_WAVE_DURATION = 60;
+const GREAT_WAVE_START_VOLLEY = 5;
+const GREAT_WAVE_MAX_VOLLEY = 10;
+
 export class PlayController {
   constructor(ctx, deps) {
     this.ctx = ctx;
@@ -10,12 +16,17 @@ export class PlayController {
     this.background = deps.background;
     this.light = deps.light;
     this.gameOverBoard = deps.gameOverBoard;
+    this.timerBoard = deps.timerBoard;
 
+    this.mode = 'classic';
     this.scoreNumber = 0;
     this.volleyNum = 2;
     this.volleyMultipleNumber = 5;
     this.fruits = [];
     this.gameInterval = null;
+    this.gameTimer = null;
+    this.timeLeft = GREAT_WAVE_DURATION;
+    this.ending = false;
     this.throwSound = ctx.audio.create('sound/throw');
     this.boomSound = ctx.audio.create('sound/boom');
 
@@ -25,12 +36,17 @@ export class PlayController {
     });
 
     ctx.events.on('fruit.fallOutOfViewer', (fruit) => {
-      if (ctx.state.is('game-state', 'playing') && fruit.type !== 'boom') {
+      if (
+        this.mode !== 'great-wave' &&
+        ctx.state.is('game-state', 'playing') &&
+        fruit.type !== 'boom'
+      ) {
         this.lose.showLoseAt(fruit.originX);
       }
     });
 
     ctx.events.on('overWhiteLight.show', () => {
+      this.stopTimer();
       this.knife.endAll();
       for (let i = this.fruits.length - 1; i >= 0; i -= 1) {
         this.fruits[i].remove();
@@ -44,11 +60,57 @@ export class PlayController {
     });
   }
 
+  setMode(mode) {
+    this.mode = mode === 'great-wave' ? 'great-wave' : 'classic';
+    this.scoreNumber = 0;
+    this.volleyMultipleNumber = 5;
+    this.volleyNum = this.mode === 'great-wave' ? GREAT_WAVE_START_VOLLEY : 2;
+    this.timeLeft = GREAT_WAVE_DURATION;
+    this.ending = false;
+    this.fruitFactory.setBombChance(
+      this.mode === 'great-wave' ? GREAT_WAVE_BOMB_CHANCE : CLASSIC_BOMB_CHANCE,
+    );
+    this.timerBoard?.reset(GREAT_WAVE_DURATION);
+  }
+
   start() {
     this.ctx.timelines.default.setTimeout(() => {
       this.ctx.state.set('game-state', 'playing');
       this.gameInterval = this.ctx.timelines.default.setInterval(() => this.barbette(), 1000);
+      if (this.mode === 'great-wave') this.startTimer();
     }, 500);
+  }
+
+  startTimer() {
+    this.stopTimer();
+    this.timeLeft = GREAT_WAVE_DURATION;
+    this.timerBoard?.setTime(this.timeLeft);
+    this.gameTimer = this.ctx.timelines.default.setInterval(() => {
+      if (!this.ctx.state.is('game-state', 'playing') || this.ending) return;
+      this.timeLeft = Math.max(0, this.timeLeft - 1);
+      this.timerBoard?.setTime(this.timeLeft);
+      if (this.timeLeft === 0) this.timeUp();
+    }, 1000);
+  }
+
+  stopTimer() {
+    if (this.gameTimer) {
+      this.gameTimer.stop();
+      this.gameTimer = null;
+    }
+  }
+
+  timeUp() {
+    if (this.ending) return;
+    this.ending = true;
+    this.stopTimer();
+    this.pauseAllFruit();
+    for (let i = this.fruits.length - 1; i >= 0; i -= 1) {
+      this.fruits[i].remove();
+    }
+    this.fruits.length = 0;
+    this.background.stop();
+    this.ctx.events.emit('game.over');
   }
 
   barbette() {
@@ -79,6 +141,7 @@ export class PlayController {
       this.applyScore(this.scoreNumber);
     } else {
       this.boomSound.play();
+      this.stopTimer();
       this.pauseAllFruit();
       this.background.wobble();
       this.light.start(fruit);
@@ -86,6 +149,13 @@ export class PlayController {
   }
 
   applyScore(score) {
+    if (this.mode === 'great-wave') {
+      this.volleyNum = Math.min(
+        GREAT_WAVE_MAX_VOLLEY,
+        GREAT_WAVE_START_VOLLEY + Math.floor(score / 10),
+      );
+      return;
+    }
     if (score > this.volleyNum * this.volleyMultipleNumber) {
       this.volleyNum += 1;
       this.volleyMultipleNumber += 50;
@@ -103,6 +173,7 @@ export class PlayController {
 
   gameOver() {
     this.ctx.state.set('game-state', 'over');
+    this.stopTimer();
     if (this.gameInterval) {
       this.gameInterval.stop();
       this.gameInterval = null;
@@ -111,6 +182,7 @@ export class PlayController {
     this.score.updateBestScore(this.scoreNumber);
     this.scoreNumber = 0;
     this.volleyNum = 2;
+    this.volleyMultipleNumber = 5;
     this.fruits.length = 0;
   }
 }

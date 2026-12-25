@@ -123,8 +123,18 @@ export class ImageSprite extends Sprite {
 }
 
 export class TextSprite extends Sprite {
-  constructor(layers, layerName, text, x, y, fill = '#fff', size = 14) {
+  constructor(
+    layers,
+    layerName,
+    text,
+    x,
+    y,
+    fill = '#fff',
+    size = 14,
+    textAlign = 'start',
+  ) {
     super(layers, layerName, { text, x, y, fill, size });
+    this.textAlign = textAlign;
   }
 
   attr(values) {
@@ -140,7 +150,7 @@ export class TextSprite extends Sprite {
   draw(ctx) {
     const font = `${this.size}px 黑体, SimHei, "Microsoft YaHei", sans-serif`;
     ctx.font = font;
-    ctx.textAlign = 'start';
+    ctx.textAlign = this.textAlign;
     ctx.textBaseline = 'alphabetic';
 
     if (typeof this.fill === 'string' && this.fill.includes('-')) {

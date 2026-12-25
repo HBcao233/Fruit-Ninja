@@ -7,6 +7,7 @@ export class SceneController {
     this.lose = deps.lose;
     this.developing = deps.developing;
     this.play = deps.play;
+    this.timerBoard = deps.timerBoard;
     this.menuSound = deps.menuSound;
     this.gameStartSound = deps.gameStartSound;
 
@@ -123,8 +124,17 @@ export class SceneController {
   }
 
   showNewGame(callback) {
+    const mode = this.ctx.state.get('game-mode') || 'classic';
+    this.play.setMode(mode);
+    this.score.setMode(mode);
     this.score.show();
-    this.lose.show();
+    if (mode === 'great-wave') {
+      this.lose.hide(0);
+      this.timerBoard.show();
+    } else {
+      this.lose.show();
+      this.timerBoard.hide();
+    }
     this.play.start();
     this.gameStartSound.play();
     this.ctx.timelines.default.setTimeout(callback, 1000);
@@ -133,6 +143,7 @@ export class SceneController {
   hideNewGame(callback) {
     this.score.hide();
     this.lose.hide();
+    this.timerBoard.hide();
     this.gameStartSound.stop();
     this.ctx.timelines.default.setTimeout(callback, 1000);
   }

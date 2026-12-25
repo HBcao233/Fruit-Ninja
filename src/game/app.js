@@ -15,6 +15,7 @@ import {
   NewSign,
   ScoreBoard,
   LoseBoard,
+  TimerBoard,
   Developing,
   GameOverBoard,
 } from './ui.js';
@@ -126,6 +127,7 @@ export class App {
     this.newSign = new NewSign(ctx);
     this.score = new ScoreBoard(ctx);
     this.lose = new LoseBoard(ctx);
+    this.timerBoard = new TimerBoard(ctx);
     this.developing = new Developing(ctx);
     this.gameOverBoard = new GameOverBoard(ctx);
 
@@ -140,6 +142,7 @@ export class App {
     this.quit.set();
     this.score.set();
     this.lose.set();
+    this.timerBoard.set();
     this.developing.set();
     this.gameOverBoard.set();
     this.flash.set();
@@ -155,6 +158,7 @@ export class App {
       background: this.background,
       light: this.light,
       gameOverBoard: this.gameOverBoard,
+      timerBoard: this.timerBoard,
     });
 
     this.scenes = new SceneController(ctx, {
@@ -171,6 +175,7 @@ export class App {
       },
       score: this.score,
       lose: this.lose,
+      timerBoard: this.timerBoard,
       developing: this.developing,
       play: this.play,
       menuSound: this.menuSound,
@@ -215,8 +220,10 @@ export class App {
       fruit.broken(angle);
       if (!fruit.isHomeMenu) return;
       if (fruit.isDojoIcon) {
-        this.scenes.switchScene('dojo-body');
+        state.set('game-mode', 'great-wave');
+        this.scenes.switchScene('game-body');
       } else if (fruit.isNewGameIcon) {
+        state.set('game-mode', 'classic');
         this.scenes.switchScene('game-body');
       } else if (fruit.isQuitIcon) {
         this.scenes.switchScene('quit-body');

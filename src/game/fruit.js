@@ -459,6 +459,11 @@ export class FruitFactory {
     this.flash = flash;
     this.juice = juice;
     this.fruitCache = [];
+    this.bombChance = 1 / 8;
+  }
+
+  setBombChance(chance) {
+    this.bombChance = chance;
   }
 
   create(type, originX, originY, isHide, flameStart) {
@@ -485,7 +490,7 @@ export class FruitFactory {
   }
 
   randomType() {
-    if (Math.floor(Math.random() * 8) === 4) return 'boom';
+    if (Math.random() < this.bombChance) return 'boom';
     return FRUIT_TYPES[Math.floor(Math.random() * FRUIT_TYPES.length)];
   }
 

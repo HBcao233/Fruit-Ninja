@@ -253,23 +253,45 @@ export class ScoreBoard {
     this.text1Ex = left + 41 * r;
     this.text2Sx = left - 93 * r;
     this.text2Ex = left + 7 * r;
-    this.bestScore = this.readBestScore();
+    this.storageKeys = {
+      classic: 'best_score',
+      'great-wave': 'best_score_great_wave',
+    };
+    this.mode = 'classic';
+    this.bestScores = {};
+    for (const key of Object.values(this.storageKeys)) {
+      this.bestScores[key] = this.readBestScore(key);
+    }
+    this.bestScore = this.getBestScore(this.mode);
   }
 
-  readBestScore() {
+  readBestScore(storageKey = 'best_score') {
     try {
-      const value = Number(localStorage.getItem('best_score'));
+      const value = Number(localStorage.getItem(storageKey));
       return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
     } catch (e) {
       return 0;
     }
   }
 
+  getBestScore(mode) {
+    const key = this.storageKeys[mode] || this.storageKeys.classic;
+    return this.bestScores[key] || 0;
+  }
+
+  setMode(mode) {
+    this.mode = mode === 'great-wave' ? 'great-wave' : 'classic';
+    this.bestScore = this.getBestScore(this.mode);
+    this.text2?.attr({ text: `BEST ${this.bestScore}` });
+  }
+
   updateBestScore(score) {
     if (score > this.bestScore) {
       this.bestScore = score;
+      const key = this.storageKeys[this.mode] || this.storageKeys.classic;
+      this.bestScores[key] = score;
       try {
-        localStorage.setItem('best_score', String(score));
+        localStorage.setItem(key, String(score));
       } catch (e) {
         // Ignore storage errors (e.g. private mode or quota).
       }
@@ -548,6 +570,63 @@ export class LoseBoard {
     };
 
     control.show(200);
+  }
+}
+
+export class TimerBoard {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.text = null;
+    const view = ctx.view;
+    const r = view.logicalWidth / 640;
+    this.x = view.right - 20 * r;
+    this.y = 36 * r;
+    this.size = 16 * r;
+    this.seconds = 60;
+  }
+
+  set() {
+    this.text = new TextSprite(
+      this.ctx.layers,
+      'default',
+      this.format(),
+      this.x,
+      this.y,
+      '90-#fc7f0c-#ffec53',
+      this.size,
+      'end',
+    ).hide();
+    return this;
+  }
+
+  format() {
+    let seconds = this.seconds % 60;
+    if (seconds < 10) {
+      seconds = '0' + seconds;
+    }
+    let minutes = Math.floor(this.seconds / 60);
+    if (minutes < 10) {
+      minutes = '0' + minutes;
+    }
+    return `${minutes}:${seconds}`;
+  }
+
+  reset(seconds = 60) {
+    this.seconds = seconds;
+    this.text?.attr({ text: this.format() });
+  }
+
+  setTime(seconds) {
+    this.seconds = Math.max(0, seconds);
+    this.text?.attr({ text: this.format() });
+  }
+
+  show() {
+    this.text?.show();
+  }
+
+  hide() {
+    this.text?.hide();
   }
 }
 
